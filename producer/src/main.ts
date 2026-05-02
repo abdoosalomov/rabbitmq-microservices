@@ -21,7 +21,7 @@ async function bootstrap() {
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api', app, document);
 
-    const port = configService.get<number>('PORT', 8080);
+    const port = configService.get<number>('PORT', 7701);
     await app.listen(port);
 
     logger.log(`Producer running on port ${port}`);

@@ -23,5 +23,5 @@ COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json ./
 
-EXPOSE 8080
+EXPOSE 7701
 CMD ["node", "dist/main"]
