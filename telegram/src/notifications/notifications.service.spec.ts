@@ -1,16 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotificationsService } from './notifications.service';
-import { HttpService } from '../http/http.service';
-import { ConfigService } from '@nestjs/config';
+import { TELEGRAM_NOTIFIER_PORT } from './ports/telegram-notifier.port';
 
-const mockHttpService = { post: jest.fn() };
-const mockConfigService = {
-    getOrThrow: jest.fn((key: string) => {
-        if (key === 'TELEGRAM_BOT_TOKEN') return 'test-token';
-        if (key === 'TELEGRAM_CHAT_ID') return '12345';
-        throw new Error(`Unknown config key: ${key}`);
-    }),
-};
+const mockTelegramNotifier = { send: jest.fn() };
 
 describe('NotificationsService', () => {
     let service: NotificationsService;
@@ -19,8 +11,10 @@ describe('NotificationsService', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 NotificationsService,
-                { provide: HttpService, useValue: mockHttpService },
-                { provide: ConfigService, useValue: mockConfigService },
+                {
+                    provide: TELEGRAM_NOTIFIER_PORT,
+                    useValue: mockTelegramNotifier,
+                },
             ],
         }).compile();
 
@@ -30,23 +24,16 @@ describe('NotificationsService', () => {
 
     const payload = { id: 'abc-123', content: 'hello' };
 
-    it('should post to telegram API with correct params', async () => {
-        mockHttpService.post.mockResolvedValue({});
+    it('should send message via notifier port', async () => {
+        mockTelegramNotifier.send.mockResolvedValue(undefined);
 
         await service.sendMessage(payload, 1);
 
-        expect(mockHttpService.post).toHaveBeenCalledWith(
-            expect.stringContaining('test-token/sendMessage'),
-            expect.objectContaining({
-                chat_id: '12345',
-                parse_mode: 'HTML',
-                text: expect.stringContaining('abc-123'),
-            }),
-        );
+        expect(mockTelegramNotifier.send).toHaveBeenCalledWith(payload);
     });
 
-    it('should throw if http post fails', async () => {
-        mockHttpService.post.mockRejectedValue(new Error('Network error'));
+    it('should throw if notifier fails', async () => {
+        mockTelegramNotifier.send.mockRejectedValue(new Error('Network error'));
 
         await expect(service.sendMessage(payload, 1)).rejects.toThrow('Network error');
     });

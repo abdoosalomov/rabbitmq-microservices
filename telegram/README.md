@@ -2,6 +2,12 @@
 
 RabbitMQ-микросервис на NestJS. Читает события из `telegram_queue` и отправляет уведомления через Telegram Bot API.
 
+## Архитектура
+
+- Use-case слой: `NotificationsService`
+- Порт: `TelegramNotifierPort`
+- Адаптер инфраструктуры: `TelegramApiNotifierAdapter` (HTTP + Telegram Bot API)
+
 ## Переменные окружения
 
 | Переменная | Описание |

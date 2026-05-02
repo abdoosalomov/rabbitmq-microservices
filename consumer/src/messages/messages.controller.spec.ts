@@ -3,8 +3,10 @@ import { MessagesController } from './messages.controller';
 import { MessagesService } from './messages.service';
 import { RmqContext } from '@nestjs/microservices';
 import { RabbitMQConstants } from '../rabbitmq/rabbitmq.constants';
+import { ConfigService } from '@nestjs/config';
 
 const mockMessagesService = { handleMessage: jest.fn() };
+const mockConfigService = { get: jest.fn().mockReturnValue('false') };
 
 const makeCtx = (retryCount?: number) => {
     const ack = jest.fn();
@@ -36,11 +38,13 @@ describe('MessagesController', () => {
             controllers: [MessagesController],
             providers: [
                 { provide: MessagesService, useValue: mockMessagesService },
+                { provide: ConfigService, useValue: mockConfigService },
             ],
         }).compile();
 
         controller = module.get<MessagesController>(MessagesController);
         jest.clearAllMocks();
+        mockConfigService.get.mockReturnValue('false');
     });
 
     const payload = { id: 'abc-123', content: 'hello' };
@@ -92,5 +96,15 @@ describe('MessagesController', () => {
         );
         expect(publishedBody.pattern).toBe(RabbitMQConstants.MESSAGE_CREATED_EVENT);
         expect(publishedBody.data).toEqual(payload);
+    });
+
+    it('should not call ack when auto-ack mode enabled', async () => {
+        mockConfigService.get.mockReturnValue('true');
+        mockMessagesService.handleMessage.mockResolvedValue(undefined);
+        const { ctx, ack } = makeCtx();
+
+        await controller.handleMessage(payload, ctx);
+
+        expect(ack).not.toHaveBeenCalled();
     });
 });

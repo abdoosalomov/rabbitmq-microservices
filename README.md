@@ -20,8 +20,14 @@ HTTP Клиент
 **Поток сообщений:**
 1. Клиент отправляет `POST /messages` в Producer
 2. Producer присваивает UUID, публикует в `messages_queue`
-3. Consumer получает сообщение, подтверждает (ack), пересылает в `telegram_queue`
+3. Consumer получает сообщение, обрабатывает, подтверждает (manual ack) или работает в auto-ack режиме, пересылает в `telegram_queue`
 4. Telegram-сервис получает событие, отправляет уведомление через Bot API
+
+## Архитектурный подход
+
+- Каждый сервис построен на модульной архитектуре NestJS
+- В `consumer` и `telegram` бизнес-логика отделена от инфраструктуры через порты и адаптеры (ports/adapters)
+- Use-case слой зависит от абстракций, а не от конкретных RabbitMQ/Redis/HTTP клиентов (DIP)
 
 ## Требования
 
@@ -78,7 +84,9 @@ curl -X POST http://localhost:7701/messages \
 |------------|--------|----------|
 | `RABBITMQ_URL` | все | URL подключения к RabbitMQ |
 | `RABBITMQ_QUEUE` | producer, consumer | Очередь для сообщений |
-| `TELEGRAM_QUEUE` | telegram | Очередь для Telegram-событий |
+| `TELEGRAM_QUEUE` | consumer, telegram | Очередь для Telegram-событий |
+| `REDIS_URL` | consumer | URL подключения к Redis для дедупликации |
+| `CONSUMER_NO_ACK` | consumer | `true` = auto-ack, `false` = manual ack |
 | `TELEGRAM_BOT_TOKEN` | telegram | Токен бота от @BotFather |
 | `TELEGRAM_CHAT_ID` | telegram | ID целевого чата или канала |
 | `PORT` | producer | HTTP-порт (по умолчанию: 7701) |
@@ -106,5 +114,6 @@ Swagger UI доступен по адресу [http://localhost:7701/api](http:/
 
 ## Механизм повторных попыток
 
+- **Producer**: подтверждение публикации через confirm channel + retry/reconnect при временных ошибках соединения
 - **Consumer**: при ошибке обработки — `ack` + повторная публикация в очередь (до 3 раз через заголовок `x-retry-count`)
 - **Telegram**: при ошибке отправки — до 3 повторных попыток через заголовок `x-retry-count`

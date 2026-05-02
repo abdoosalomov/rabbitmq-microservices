@@ -17,11 +17,13 @@ describe('RabbitmqService', () => {
         assertQueue: mockAssertQueue,
         sendToQueue: mockSendToQueue,
         close: mockChannelClose,
+        on: jest.fn(),
     };
 
     const mockConnection = {
         createConfirmChannel: jest.fn().mockResolvedValue(mockChannel),
         close: mockConnectionClose,
+        on: jest.fn(),
     };
 
     beforeEach(async () => {

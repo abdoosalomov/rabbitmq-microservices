@@ -45,6 +45,7 @@ services:
       RABBITMQ_URL: amqp://admin:admin@rabbitmq:5672
       RABBITMQ_QUEUE: messages_queue
       TELEGRAM_QUEUE: telegram_queue
+      CONSUMER_NO_ACK: "false"
       REDIS_URL: redis://redis:6379
     depends_on:
       rabbitmq:
