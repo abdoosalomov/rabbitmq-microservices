@@ -39,7 +39,7 @@ HTTP Клиент
 **1. Клонировать и настроить окружение:**
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/abdoosalomov/rabbitmq-microservices.git
 cd rabitmq-microservices
 cp .env.example .env
 ```
