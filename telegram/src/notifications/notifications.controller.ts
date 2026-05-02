@@ -20,7 +20,7 @@ export class NotificationsController {
         const originalMessage = ctx.getMessage() as Message;
         const retryCount = (originalMessage.properties.headers?.[
             'x-retry-count'
-        ] ?? 1) as number;
+        ] ?? 0) as number;
 
         try {
             await this.notificationService.sendMessage(payload, retryCount);

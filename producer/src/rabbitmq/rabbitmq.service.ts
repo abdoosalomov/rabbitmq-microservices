@@ -1,12 +1,12 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import * as amqp from 'amqplib';
+import { ChannelModel, ConfirmChannel, connect } from 'amqplib';
 
 @Injectable()
 export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
     private readonly logger = new Logger(RabbitmqService.name);
-    private connection: amqp.Connection | null = null;
-    private channel: amqp.ConfirmChannel | null = null;
+    private connection: ChannelModel | null = null;
+    private channel: ConfirmChannel | null = null;
     private isConnecting = false;
 
     private readonly maxConnectRetries = 10;
@@ -60,7 +60,7 @@ export class RabbitmqService implements OnModuleInit, OnModuleDestroy {
 
         for (let attempt = 1; attempt <= this.maxConnectRetries; attempt += 1) {
             try {
-                this.connection = await amqp.connect(url);
+                this.connection = await connect(url);
                 this.connection.on('close', () => {
                     this.logger.warn('RabbitMQ connection closed');
                     this.connection = null;

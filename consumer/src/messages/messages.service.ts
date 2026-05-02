@@ -1,13 +1,9 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { MessageReceivedDto } from './dto/message-received.dto';
-import {
-    MESSAGE_PUBLISHER_PORT,
-    MessagePublisherPort,
-} from './ports/message-publisher.port';
-import {
-    PROCESSED_MESSAGE_REPOSITORY_PORT,
-    ProcessedMessageRepositoryPort,
-} from './ports/processed-message-repository.port';
+import { MESSAGE_PUBLISHER_PORT } from './ports/message-publisher.port';
+import type { MessagePublisherPort } from './ports/message-publisher.port';
+import { PROCESSED_MESSAGE_REPOSITORY_PORT } from './ports/processed-message-repository.port';
+import type { ProcessedMessageRepositoryPort } from './ports/processed-message-repository.port';
 
 @Injectable()
 export class MessagesService {

@@ -1,9 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { SendMessageDto } from './dto/send-message.dto';
-import {
-    TELEGRAM_NOTIFIER_PORT,
-    TelegramNotifierPort,
-} from './ports/telegram-notifier.port';
+import { TELEGRAM_NOTIFIER_PORT } from './ports/telegram-notifier.port';
+import type { TelegramNotifierPort } from './ports/telegram-notifier.port';
 
 @Injectable()
 export class NotificationsService {
