@@ -41,4 +41,14 @@ describe('MessagesService', () => {
             service.handleMessage({ id: 'abc-123', content: 'hello' }),
         ).rejects.toThrow('RMQ down');
     });
+
+    it('should skip duplicate message', async () => {
+        mockRabbitmqService.publish.mockResolvedValue(undefined);
+        const payload = { id: 'dup-456', content: 'hello' };
+
+        await service.handleMessage(payload);
+        await service.handleMessage(payload);
+
+        expect(mockRabbitmqService.publish).toHaveBeenCalledTimes(1);
+    });
 });

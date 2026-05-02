@@ -12,7 +12,7 @@ HTTP Клиент
 │   Producer  │ ──────────────────► │   Consumer   │ ──────────────────► │   Telegram   │
 │  (HTTP API) │                     │  (RMQ only)  │                     │  (RMQ only)  │
 └─────────────┘                     └──────────────┘                     └──────────────┘
-      :8080                                                                      │
+      :7701                                                                      │
                                                                                  ▼
                                                                         Telegram Bot API
 ```
@@ -54,7 +54,7 @@ docker compose up --build
 **4. Отправить тестовое сообщение:**
 
 ```bash
-curl -X POST http://localhost:8080/messages \
+curl -X POST http://localhost:7701/messages \
   -H "Content-Type: application/json" \
   -d '{"content": "Привет от RabbitMQ!"}'
 ```
@@ -67,7 +67,7 @@ curl -X POST http://localhost:8080/messages \
 
 | Сервис   | Порт | Описание |
 |----------|------|----------|
-| Producer | 8080 | REST API — принимает сообщения, публикует в RabbitMQ |
+| Producer | 7701 | REST API — принимает сообщения, публикует в RabbitMQ |
 | Consumer | —    | Читает `messages_queue`, пересылает в `telegram_queue` |
 | Telegram | —    | Читает `telegram_queue`, отправляет уведомления в Telegram |
 | RabbitMQ | 5672 / 15672 | Брокер сообщений / UI управления |
@@ -81,7 +81,7 @@ curl -X POST http://localhost:8080/messages \
 | `TELEGRAM_QUEUE` | telegram | Очередь для Telegram-событий |
 | `TELEGRAM_BOT_TOKEN` | telegram | Токен бота от @BotFather |
 | `TELEGRAM_CHAT_ID` | telegram | ID целевого чата или канала |
-| `PORT` | producer | HTTP-порт (по умолчанию: 8080) |
+| `PORT` | producer | HTTP-порт (по умолчанию: 7701) |
 
 ## Локальная разработка
 
@@ -102,9 +102,9 @@ docker compose up rabbitmq
 
 ## API документация
 
-Swagger UI доступен по адресу [http://localhost:8080/api](http://localhost:8080/api) при запущенном Producer.
+Swagger UI доступен по адресу [http://localhost:7701/api](http://localhost:7701/api) при запущенном Producer.
 
 ## Механизм повторных попыток
 
-- **Consumer**: при ошибке обработки сообщение возвращается в очередь (`nack` с requeue)
+- **Consumer**: при ошибке обработки — `ack` + повторная публикация в очередь (до 3 раз через заголовок `x-retry-count`)
 - **Telegram**: при ошибке отправки — до 3 повторных попыток через заголовок `x-retry-count`

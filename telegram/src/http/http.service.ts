@@ -102,7 +102,7 @@ export class HttpService {
 
         this.logger.error(message);
 
-        // return new Error(message);
+        return new Error(message);
     }
 
     private safeStringify(value: unknown): string {
