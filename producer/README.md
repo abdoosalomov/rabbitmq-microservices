@@ -6,7 +6,7 @@ HTTP-сервис на NestJS. Принимает запросы от клиен
 
 | Переменная | Описание | По умолчанию |
 |------------|----------|--------------|
-| `PORT` | HTTP-порт | `8080` |
+| `PORT` | HTTP-порт | `7701` |
 | `RABBITMQ_URL` | URL подключения к RabbitMQ | — |
 | `RABBITMQ_QUEUE` | Имя очереди | — |
 
@@ -39,4 +39,4 @@ pnpm start:dev
 }
 ```
 
-Swagger UI: [http://localhost:8080/api](http://localhost:8080/api)
+Swagger UI: [http://localhost:7701/api](http://localhost:7701/api)
