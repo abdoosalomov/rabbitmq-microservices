@@ -8,7 +8,6 @@ const mockMessagesService = { handleMessage: jest.fn() };
 
 const makeCtx = (retryCount?: number) => {
     const ack = jest.fn();
-    const nack = jest.fn();
     const publish = jest.fn();
 
     const msg = {
@@ -20,11 +19,10 @@ const makeCtx = (retryCount?: number) => {
 
     return {
         ctx: {
-            getChannelRef: () => ({ ack, nack, publish }),
+            getChannelRef: () => ({ ack, publish }),
             getMessage: () => msg,
         } as unknown as RmqContext,
         ack,
-        nack,
         publish,
         msg,
     };
